@@ -905,55 +905,75 @@ class DashboardLogic extends ChangeNotifier with WidgetsBindingObserver {
     );
   }
 
-  // HELPER: Rate conversion
+
+  // HELPER: Rate conversion (SUPPORTED ANG MULTIPLE FERTILIZERS)
   String _convertRate(String rawRate, double areaSqm) {
     if (rawRate.isEmpty || rawRate == 'N/A') return rawRate;
-    if (areaSqm >= 10000) return rawRate;
+    if (areaSqm >= 10000) return rawRate; // 1 ha = walang conversion
 
     final factor = areaSqm / 10000.0;
 
-    final numberPattern = RegExp(r'\d+(?:\.\d+)?');
-    final matches = numberPattern.allMatches(rawRate).toList();
+    // Hahatiin natin base sa comma para mahiwalay ang bawat fertilizer
+    // Halimbawa: "Urea: 50-70 kg/ha, Solophos: 40-50 kg/ha"
+    List<String> parts = rawRate.split(',');
+    List<String> convertedParts = [];
 
-    if (matches.isEmpty) return rawRate;
+    for (String part in parts) {
+      String trimmedPart = part.trim();
+      if (trimmedPart.isEmpty) continue;
 
-    String converted = rawRate;
-    bool useGrams = false;
+      // Hanapin ang lahat ng numero sa parteng ito
+      final numberPattern = RegExp(r'\d+(?:\.\d+)?');
+      final matches = numberPattern.allMatches(trimmedPart).toList();
 
-    for (int i = matches.length - 1; i >= 0; i--) {
-      final match = matches[i];
-      final originalValue = double.parse(match.group(0)!);
-      final convertedValue = originalValue * factor;
-
-      String formattedValue;
-      if (convertedValue >= 10) {
-        formattedValue = convertedValue.toStringAsFixed(0);
-      } else if (convertedValue >= 1) {
-        formattedValue = convertedValue.toStringAsFixed(1);
-      } else if (convertedValue >= 0.01) {
-        formattedValue = convertedValue.toStringAsFixed(2);
-      } else {
-        final grams = convertedValue * 1000;
-        if (grams >= 1) {
-          formattedValue = '${grams.toStringAsFixed(0)} g';
-          useGrams = true;
-        } else {
-          formattedValue = convertedValue.toStringAsFixed(4);
-        }
+      if (matches.isEmpty) {
+        convertedParts.add(trimmedPart);
+        continue;
       }
 
-      converted =
-          converted.replaceRange(match.start, match.end, formattedValue);
+      String converted = trimmedPart;
+      bool useGrams = false;
+
+      // I-replace from last to first para hindi magulo ang index
+      for (int i = matches.length - 1; i >= 0; i--) {
+        final match = matches[i];
+        final originalValue = double.parse(match.group(0)!);
+        final convertedValue = originalValue * factor;
+
+        String formattedValue;
+        // Logic para maging maganda ang decimals
+        if (convertedValue >= 10) {
+          formattedValue = convertedValue.toStringAsFixed(0); // Whole number
+        } else if (convertedValue >= 1) {
+          formattedValue = convertedValue.toStringAsFixed(1); // 1 decimal
+        } else if (convertedValue >= 0.01) {
+          formattedValue = convertedValue.toStringAsFixed(2); // 2 decimals
+        } else {
+          final grams = convertedValue * 1000;
+          if (grams >= 1) {
+            formattedValue = '${grams.toStringAsFixed(0)} g'; // Convert to grams kung masyadong maliit
+            useGrams = true;
+          } else {
+            formattedValue = convertedValue.toStringAsFixed(4);
+          }
+        }
+
+        converted = converted.replaceRange(match.start, match.end, formattedValue);
+      }
+
+      // Linisin ang units
+      converted = converted.replaceAll('kg/ha', useGrams ? 'g' : 'kg');
+      converted = converted.replaceAll('/ha', '');
+      converted = converted.replaceAll('kg', useGrams ? 'g' : 'kg');
+      converted = converted.replaceAll('gg', 'g'); // Iwasan ang double 'g'
+
+      convertedParts.add(converted);
     }
 
-    converted = converted.replaceAll('kg/ha', useGrams ? 'g' : 'kg');
-    converted = converted.replaceAll('/ha', '');
-    converted = converted.replaceAll('kg', useGrams ? 'g' : 'kg');
-    converted = converted.replaceAll('gg', 'g');
-
-    return '$converted (for ${areaSqm.toStringAsFixed(0)} sqm)';
+    // Pagsamahin ulit lahat ng na-convert
+    String finalString = convertedParts.join(', ');
+    return '$finalString (for ${areaSqm.toStringAsFixed(0)} sqm)';
   }
-
   // HELPER: Recommendation card
   Widget _buildRecommendationCard({
     required String label,
