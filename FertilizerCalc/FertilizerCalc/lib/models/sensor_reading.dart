@@ -18,7 +18,8 @@ class SensorReading {
   String? applicationRate;
   String? modeOfApplication;
   String? applicationTiming;
-  double? plotSize; // NULL kung hindi nag-select
+  double? plotSize; 
+  String? cropType; // <-- BAGONG FIELD PARA SA CROP
 
   SensorReading({
     this.id,
@@ -39,6 +40,7 @@ class SensorReading {
     this.modeOfApplication,
     this.applicationTiming,
     this.plotSize,
+    this.cropType, // <-- IDAGDAG SA CONSTRUCTOR
   });
 
   factory SensorReading.fromJson(Map<String, dynamic> json) {
@@ -61,6 +63,7 @@ class SensorReading {
       modeOfApplication: json['modeOfApplication'],
       applicationTiming: json['applicationTiming'],
       plotSize: json['plotSize'] == null ? null : (json['plotSize'] as num).toDouble(),
+      cropType: json['cropType'], // <-- IDAGDAG SA FROMJSON
     );
   }
 
@@ -84,6 +87,7 @@ class SensorReading {
       'modeOfApplication': modeOfApplication,
       'applicationTiming': applicationTiming,
       'plotSize': plotSize,
+      'cropType': cropType, // <-- IDAGDAG SA TOJSON
     };
   }
 
@@ -107,6 +111,7 @@ class SensorReading {
       modeOfApplication: map['modeOfApplication'] ?? '',
       applicationTiming: map['applicationTiming'] ?? '',
       plotSize: map['plotSize'] == null ? null : (map['plotSize'] as num).toDouble(),
+      cropType: map['cropType'], // <-- IDAGDAG SA FROMMAP
     );
   }
 
@@ -130,6 +135,7 @@ class SensorReading {
       'modeOfApplication': modeOfApplication ?? '',
       'applicationTiming': applicationTiming ?? '',
       'plotSize': plotSize,
+      'cropType': cropType, // <-- IDAGDAG SA TOMAP
     };
   }
 }
