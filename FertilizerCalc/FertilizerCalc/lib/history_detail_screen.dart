@@ -121,6 +121,7 @@ class _HistoryDetailScreenState extends State<HistoryDetailScreen> {
     final modeOfApplication = widget.reading.modeOfApplication ?? '';
     final applicationTiming = widget.reading.applicationTiming ?? '';
     final plotSize = widget.reading.plotSize;
+    final cropType = widget.reading.cropType ?? 'Pechay'; // <-- KUNIN ANG CROP TYPE
 
     return Scaffold(
       backgroundColor: const Color(0xFFF5F7FA),
@@ -330,9 +331,9 @@ class _HistoryDetailScreenState extends State<HistoryDetailScreen> {
                                   ),
                                 ),
                                 const SizedBox(height: 2),
-                                const Text(
-                                  "Recommended for Pechay",
-                                  style: TextStyle(
+                                Text( // <-- DINAGDAG ANG CROP TYPE DITO
+                                  "Recommended for $cropType",
+                                  style: const TextStyle(
                                       fontSize: 11, color: Colors.grey),
                                 ),
                               ],
@@ -356,7 +357,6 @@ class _HistoryDetailScreenState extends State<HistoryDetailScreen> {
               behavior: HitTestBehavior.opaque,
               onTap: () {
                 if (alternative != 'N/A' && alternative.isNotEmpty) {
-                  // Gagawa ng Google Image Search URL base sa alternative fertilizer
                   final altSearchUrl = 'https://www.google.com/search?q=${Uri.encodeComponent(alternative + " fertilizer")}&tbm=isch';
                   _launchUrl(altSearchUrl);
                 }
@@ -442,7 +442,6 @@ class _HistoryDetailScreenState extends State<HistoryDetailScreen> {
                               ],
                             ),
                           ),
-                          // DAGDAG NA ICON PARA ALAM NG USER NA CLICKABLE
                           if (alternative != 'N/A' && alternative.isNotEmpty)
                             const Icon(Icons.chevron_right, size: 22, color: Color(0xFFFB8C00)),
                         ],
