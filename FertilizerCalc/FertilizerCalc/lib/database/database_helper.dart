@@ -33,6 +33,7 @@ class DatabaseHelper {
       'modeOfApplication': reading.modeOfApplication ?? '',
       'applicationTiming': reading.applicationTiming ?? '',
       'plotSize': reading.plotSize, // NULL kung hindi nag-select
+      'cropType': reading.cropType ?? '', // <-- BAGONG DAGDAG
     };
 
     existing.add(jsonEncode(data));
@@ -67,6 +68,7 @@ class DatabaseHelper {
           modeOfApplication: data['modeOfApplication'] ?? '',
           applicationTiming: data['applicationTiming'] ?? '',
           plotSize: data['plotSize'] == null ? null : (data['plotSize'] as num).toDouble(),
+          cropType: data['cropType'] ?? '', // <-- BAGONG DAGDAG
         ));
       } catch (e) {}
     }
@@ -151,6 +153,7 @@ class DatabaseHelper {
           modeOfApplication: data['modeOfApplication'] ?? '',
           applicationTiming: data['applicationTiming'] ?? '',
           plotSize: data['plotSize'] == null ? null : (data['plotSize'] as num).toDouble(),
+          cropType: data['cropType'] ?? '', // <-- BAGONG DAGDAG
         );
       }
     }
