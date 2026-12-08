@@ -29,10 +29,21 @@ class RandomForestService {
     required double p,
     required double k,
     required double ph,
+    required String crop, // BAGONG PARAMETER
   }) {
     if (!_isLoaded) return 'Model not loaded';
 
-    final features = [n, p, k, ph];
+    // I-encode ang crop sa number (0=Pechay, 1=Mustard, 2=Kangkong, 3=Lettuce)
+    int cropCode = 0;
+    switch(crop.toLowerCase()) {
+      case 'mustard': cropCode = 1; break;
+      case 'kangkong': cropCode = 2; break;
+      case 'lettuce': cropCode = 3; break;
+      default: cropCode = 0; // pechay
+    }
+
+    // IDAGDAG ANG CROP SA FEATURES ARRAY
+    final features = [n, p, k, ph, cropCode.toDouble()]; 
     final votes = List<int>.filled(_classes.length, 0);
 
     for (final tree in _trees) {
@@ -60,7 +71,6 @@ class RandomForestService {
     final value = tree['value'];
 
     int node = 0;
-
     while (childrenLeft[node] != -1) {
       if (features[feature[node]] <= threshold[node]) {
         node = childrenLeft[node];
@@ -80,7 +90,6 @@ class RandomForestService {
         maxIndex = i;
       }
     }
-
     return maxIndex;
   }
 }
