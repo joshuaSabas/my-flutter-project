@@ -113,6 +113,177 @@ class DashboardWidgets {
   }
 
   // ============================================
+  // DRAWER (Ito yung kulang kanina)
+  // ============================================
+  static Widget buildDrawer(
+    BuildContext context,
+    DashboardLogic logic,
+    Function(int) onDrawerTap,
+  ) {
+    return Drawer(
+      child: Container(
+        color: Colors.white,
+        child: Column(
+          children: [
+            SizedBox(
+              height: 260,
+              child: Stack(
+                children: [
+                  Positioned.fill(
+                    child: Container(
+                      decoration: const BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                          colors: [Color(0xFFF1F8E9), Color(0xFFDCEDC8)],
+                        ),
+                      ),
+                    ),
+                  ),
+                  Positioned(
+                    right: 0, top: 0, bottom: 0,
+                    child: SizedBox(
+                      width: 220,
+                      child: ClipPath(
+                        clipper: _GreenCurveClipper(),
+                        child: Container(
+                          decoration: const BoxDecoration(
+                            gradient: LinearGradient(
+                              begin: Alignment.topLeft,
+                              end: Alignment.bottomRight,
+                              colors: [Color(0xFF8BC34A), Color(0xFF388E3C)],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  Positioned(
+                    right: 0, top: 0, bottom: 0,
+                    child: SizedBox(
+                      width: 180,
+                      child: ClipPath(
+                        clipper: _DarkGreenCurveClipper(),
+                        child: Container(
+                          decoration: const BoxDecoration(
+                            gradient: LinearGradient(
+                              begin: Alignment.topCenter,
+                              end: Alignment.bottomCenter,
+                              colors: [Color(0xFF43A047), Color(0xFF1B5E20)],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                  Positioned(
+                    left: 12, top: 70,
+                    child: Image.asset(
+                      "images/text.png",
+                      height: 42,
+                      fit: BoxFit.contain,
+                      errorBuilder: (context, error, stackTrace) => const SizedBox.shrink(),
+                    ),
+                  ),
+                  const Positioned(
+                    left: 20, top: 125,
+                    child: Text(
+                      "Smart Soil Analysis &\nFertilizer Recommendation",
+                      style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: Color(0xFF1B5E20), height: 1.4),
+                    ),
+                  ),
+                  Positioned(
+                    left: 20, top: 185,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                      decoration: BoxDecoration(color: const Color(0xFF2E7D32), borderRadius: BorderRadius.circular(20)),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Container(
+                            width: 12, height: 12,
+                            decoration: BoxDecoration(
+                              color: logic.isConnected ? Colors.greenAccent : Colors.grey.shade400,
+                              shape: BoxShape.circle,
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Text(
+                            logic.isConnected ? "Sensor Connected" : "No Sensor",
+                            style: const TextStyle(fontSize: 13, fontWeight: FontWeight.bold, color: Colors.white),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 20),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Container(
+                decoration: BoxDecoration(
+                  color: const Color(0xFFE8F5E9),
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: const Color(0xFFA5D6A7), width: 1),
+                ),
+                child: ListTile(
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                  leading: Container(
+                    width: 40, height: 40,
+                    decoration: const BoxDecoration(color: Color(0xFF2E7D32), shape: BoxShape.circle),
+                    child: const Icon(Icons.directions, color: Colors.white, size: 22),
+                  ),
+                  title: const Text("Directions", style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.black87)),
+                  trailing: const Icon(Icons.chevron_right, color: Color(0xFF2E7D32), size: 24),
+                  onTap: () => onDrawerTap(0),
+                ),
+              ),
+            ),
+            const SizedBox(height: 12),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              child: Container(
+                decoration: BoxDecoration(
+                  color: const Color(0xFFE3F2FD),
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(color: const Color(0xFF90CAF9), width: 1),
+                ),
+                child: ListTile(
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                  leading: Container(
+                    width: 40, height: 40,
+                    decoration: const BoxDecoration(color: Color(0xFF1565C0), shape: BoxShape.circle),
+                    child: const Icon(Icons.info_outline, color: Colors.white, size: 22),
+                  ),
+                  title: const Text("About Us", style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.black87)),
+                  trailing: const Icon(Icons.chevron_right, color: Color(0xFF1565C0), size: 24),
+                  onTap: () {
+                    Navigator.pop(context);
+                    Navigator.push(context, MaterialPageRoute(builder: (_) => const AboutUsScreen()));
+                  },
+                ),
+              ),
+            ),
+            const Spacer(),
+            Container(
+              padding: const EdgeInsets.all(16),
+              child: Row(
+                children: [
+                  Icon(Icons.eco, size: 16, color: Colors.green.shade300),
+                  const SizedBox(width: 8),
+                  const Text("Smart Soil Analysis", style: TextStyle(fontSize: 12, color: Colors.grey)),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  // ============================================
   // 1. CROP SELECTION
   // ============================================
   static Widget buildCropSelection(DashboardLogic logic) {
@@ -224,7 +395,6 @@ class DashboardWidgets {
   // 3. LIVE SOIL PARAMETERS (With Clickable Dialog)
   // ============================================
   static Widget buildLiveSoilParameters(BuildContext context, DashboardLogic logic) {
-    // Get status base sa DashboardHelpers
     int nCode = logic.currentReading != null ? DashboardHelpers.getStatusN(int.tryParse(logic.currentReading!.nitrogen) ?? 0) : -1;
     int pCode = logic.currentReading != null ? DashboardHelpers.getStatusP(int.tryParse(logic.currentReading!.phosphorus) ?? 0) : -1;
     int kCode = logic.currentReading != null ? DashboardHelpers.getStatusK(int.tryParse(logic.currentReading!.potassium) ?? 0) : -1;
@@ -494,4 +664,40 @@ class DashboardWidgets {
       ),
     );
   }
+}
+
+// ==========================================================================
+// GREEN CURVE CLIPPER — outer curve (Binalik)
+// ==========================================================================
+class _GreenCurveClipper extends CustomClipper<Path> {
+  @override
+  Path getClip(Size size) {
+    final path = Path();
+    path.moveTo(0, size.height);
+    path.quadraticBezierTo(size.width * 0.15, size.height * 0.15, size.width, 0);
+    path.lineTo(size.width, size.height);
+    path.close();
+    return path;
+  }
+
+  @override
+  bool shouldReclip(CustomClipper<Path> oldClipper) => false;
+}
+
+// ==========================================================================
+// DARK GREEN CURVE CLIPPER — inner overlay (Binalik)
+// ==========================================================================
+class _DarkGreenCurveClipper extends CustomClipper<Path> {
+  @override
+  Path getClip(Size size) {
+    final path = Path();
+    path.moveTo(0, size.height);
+    path.quadraticBezierTo(size.width * 0.05, size.height * 0.25, size.width, size.height * 0.1);
+    path.lineTo(size.width, size.height);
+    path.close();
+    return path;
+  }
+
+  @override
+  bool shouldReclip(CustomClipper<Path> oldClipper) => false;
 }
