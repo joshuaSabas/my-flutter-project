@@ -46,7 +46,7 @@ class DashboardWidgets {
   }
 
   // ============================================
-  // HEADER
+  // HEADER (Centered Logo)
   // ============================================
   static Widget buildHeader(BuildContext context, DashboardLogic logic) {
     return Stack(
@@ -54,11 +54,11 @@ class DashboardWidgets {
         Image.asset(
           "images/background.png",
           width: double.infinity,
-          height: 160,
+          height: 180,
           fit: BoxFit.cover,
           errorBuilder: (context, error, stackTrace) {
             return Container(
-              height: 160,
+              height: 180,
               decoration: BoxDecoration(
                 gradient: LinearGradient(
                   colors: [Colors.green.shade300, Colors.green.shade700],
@@ -70,42 +70,42 @@ class DashboardWidgets {
           },
         ),
         Container(
-          height: 160,
+          height: 180,
           decoration: BoxDecoration(
             gradient: LinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
               colors: [
-                Colors.black.withOpacity(0.2),
+                Colors.black.withOpacity(0.3),
                 Colors.black.withOpacity(0.5),
               ],
             ),
           ),
         ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(20, 20, 20, 20),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Builder(
-                builder: (context) {
-                  return IconButton(
-                    icon: const Icon(Icons.menu, color: Colors.white, size: 28),
-                    onPressed: () => Scaffold.of(context).openDrawer(),
-                    padding: EdgeInsets.zero,
-                    constraints: const BoxConstraints(),
-                  );
-                },
-              ),
-              const SizedBox(height: 10),
-              Image.asset(
-                "images/text.png",
-                height: 45,
-                errorBuilder: (context, error, stackTrace) {
-                  return const Text("FertilizerCalc", style: TextStyle(fontSize: 30, fontWeight: FontWeight.bold, color: Colors.white));
-                },
-              ),
-            ],
+        Positioned(
+          top: 20, left: 20,
+          child: Builder(
+            builder: (context) {
+              return IconButton(
+                icon: const Icon(Icons.menu, color: Colors.white, size: 32),
+                onPressed: () => Scaffold.of(context).openDrawer(),
+                padding: EdgeInsets.zero,
+                constraints: const BoxConstraints(),
+              );
+            },
+          ),
+        ),
+        // CENTERED TEXT.PNG
+        Positioned(
+          top: 50, left: 0, right: 0, // Ginalaw ang top para pumagitna
+          child: Center(
+            child: Image.asset(
+              "images/text.png",
+              height: 65, // Pinalaki para mas kita
+              errorBuilder: (context, error, stackTrace) {
+                return const Text("FertilizerCalc", style: TextStyle(fontSize: 36, fontWeight: FontWeight.bold, color: Colors.white));
+              },
+            ),
           ),
         ),
       ],
@@ -113,7 +113,7 @@ class DashboardWidgets {
   }
 
   // ============================================
-  // DRAWER (Ito yung kulang kanina)
+  // DRAWER
   // ============================================
   static Widget buildDrawer(
     BuildContext context,
@@ -392,7 +392,7 @@ class DashboardWidgets {
   }
 
   // ============================================
-  // 3. LIVE SOIL PARAMETERS (With Clickable Dialog)
+  // 3. LIVE SOIL PARAMETERS (Soil pH Level + Pantay)
   // ============================================
   static Widget buildLiveSoilParameters(BuildContext context, DashboardLogic logic) {
     int nCode = logic.currentReading != null ? DashboardHelpers.getStatusN(int.tryParse(logic.currentReading!.nitrogen) ?? 0) : -1;
@@ -411,17 +411,17 @@ class DashboardWidgets {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: const [
                 Text("Live Soil Parameters", style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
-                Icon(Icons.refresh, color: Colors.grey, size: 20),
               ],
             ),
             const SizedBox(height: 16),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 _buildGaugeCard(context, "Nitrogen (N)", logic.currentReading?.nitrogen ?? '--', "mg/kg", nCode, ''),
                 _buildGaugeCard(context, "Phosphorus (P)", logic.currentReading?.phosphorus ?? '--', "mg/kg", pCode, ''),
                 _buildGaugeCard(context, "Potassium (K)", logic.currentReading?.potassium ?? '--', "mg/kg", kCode, ''),
-                _buildGaugeCard(context, "Soil pH", logic.currentReading?.ph ?? '--', "pH", phCode, 'ph'),
+                _buildGaugeCard(context, "Soil pH Level", logic.currentReading?.ph ?? '--', "pH", phCode, 'ph'), // Pinalitan ang "Soil pH" ng "Soil pH Level"
               ],
             ),
           ],
@@ -445,8 +445,19 @@ class DashboardWidgets {
           decoration: BoxDecoration(color: color.withOpacity(0.05), borderRadius: BorderRadius.circular(12)),
           child: Column(
             children: [
-              Text(title, textAlign: TextAlign.center, style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: color)),
-              const SizedBox(height: 8),
+              SizedBox( // Fixed height para pantay lahat
+                height: 28,
+                child: Center(
+                  child: Text(
+                    title, 
+                    textAlign: TextAlign.center, 
+                    style: TextStyle(fontSize: 10, fontWeight: FontWeight.bold, color: color),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 4),
               Text(value, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
               Text(unit, style: const TextStyle(fontSize: 9, color: Colors.grey)),
               const SizedBox(height: 6),
@@ -463,7 +474,7 @@ class DashboardWidgets {
   }
 
   // ============================================
-  // 4. ENVIRONMENT CARDS (Offline Temp & GPS)
+  // 4. ENVIRONMENT CARDS
   // ============================================
   static Widget buildEnvironmentCards(DashboardLogic logic) {
     return Padding(
@@ -527,7 +538,7 @@ class DashboardWidgets {
   }
 
   // ============================================
-  // 5. RECOMMENDATION CARD (With leaf & fertilizer images)
+  // 5. RECOMMENDATION CARD
   // ============================================
   static Widget buildRecommendationCard(BuildContext context, DashboardLogic logic) {
     return Padding(
@@ -667,7 +678,7 @@ class DashboardWidgets {
 }
 
 // ==========================================================================
-// GREEN CURVE CLIPPER — outer curve (Binalik)
+// GREEN CURVE CLIPPER
 // ==========================================================================
 class _GreenCurveClipper extends CustomClipper<Path> {
   @override
@@ -685,7 +696,7 @@ class _GreenCurveClipper extends CustomClipper<Path> {
 }
 
 // ==========================================================================
-// DARK GREEN CURVE CLIPPER — inner overlay (Binalik)
+// DARK GREEN CURVE CLIPPER
 // ==========================================================================
 class _DarkGreenCurveClipper extends CustomClipper<Path> {
   @override
