@@ -46,7 +46,7 @@ class DashboardWidgets {
   }
 
   // ============================================
-  // HEADER (Centered Logo)
+  // HEADER (Inadjust ang text.png - itinaas at pinalaki)
   // ============================================
   static Widget buildHeader(BuildContext context, DashboardLogic logic) {
     return Stack(
@@ -95,15 +95,17 @@ class DashboardWidgets {
             },
           ),
         ),
-        // CENTERED TEXT.PNG
+        // TEXT.PNG - ITINAAS AT PINALAKI
         Positioned(
-          top: 50, left: 0, right: 0, // Ginalaw ang top para pumagitna
+          top: 35, // Ginawang 35 para umakyat
+          left: 0, 
+          right: 0,
           child: Center(
             child: Image.asset(
               "images/text.png",
-              height: 65, // Pinalaki para mas kita
+              height: 75, // Ginawang 75 para lumaki
               errorBuilder: (context, error, stackTrace) {
-                return const Text("FertilizerCalc", style: TextStyle(fontSize: 36, fontWeight: FontWeight.bold, color: Colors.white));
+                return const Text("FertilizerCalc", style: TextStyle(fontSize: 40, fontWeight: FontWeight.bold, color: Colors.white));
               },
             ),
           ),
@@ -113,7 +115,7 @@ class DashboardWidgets {
   }
 
   // ============================================
-  // DRAWER
+  // DRAWER (Tinanggal ang subtitle, inusog text.png)
   // ============================================
   static Widget buildDrawer(
     BuildContext context,
@@ -176,24 +178,24 @@ class DashboardWidgets {
                       ),
                     ),
                   ),
+                  
+                  // TEXT.PNG - INUSOG PABABA (Walang Subtitle)
                   Positioned(
-                    left: 12, top: 70,
+                    left: 12, 
+                    top: 110, // Dati 70, ginawang 110 para bumaba
                     child: Image.asset(
                       "images/text.png",
-                      height: 42,
+                      height: 48,
                       fit: BoxFit.contain,
                       errorBuilder: (context, error, stackTrace) => const SizedBox.shrink(),
                     ),
                   ),
-                  const Positioned(
-                    left: 20, top: 125,
-                    child: Text(
-                      "Smart Soil Analysis &\nFertilizer Recommendation",
-                      style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500, color: Color(0xFF1B5E20), height: 1.4),
-                    ),
-                  ),
+                  
+                  // TINANGGAL ANG SUBTITLE DITO
+
                   Positioned(
-                    left: 20, top: 185,
+                    left: 20, 
+                    top: 185,
                     child: Container(
                       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                       decoration: BoxDecoration(color: const Color(0xFF2E7D32), borderRadius: BorderRadius.circular(20)),
