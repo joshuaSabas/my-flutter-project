@@ -4,7 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:url_launcher/url_launcher.dart';
-import 'package:geolocator/geolocator.dart'; // Idagdag sa pubspec.yaml
+import 'package:geolocator/geolocator.dart';
+import 'package:http/http.dart' as http;
 import 'bluetooth/bluetooth_dialog.dart';
 import 'bluetooth/bluetooth_permission.dart';
 import 'bluetooth/bluetooth_service.dart';
@@ -45,6 +46,9 @@ class DashboardLogic extends ChangeNotifier with WidgetsBindingObserver {
   String _temperature = 'Loading...';
   String get gpsLocation => _gpsLocation;
   String get temperature => _temperature;
+
+  // WEATHER API KEY (Palitan mo ito ng sa'yo galing openweathermap.org)
+  final String _weatherApiKey = 'ILAGAY_MO_YUNG_API_KEY_DITO';
 
   VoidCallback? onHistorySaved;
 
@@ -88,7 +92,7 @@ class DashboardLogic extends ChangeNotifier with WidgetsBindingObserver {
     }
   }
 
-  // FETCH TEMPERATURE & GPS
+  // FETCH TEMPERATURE & GPS (ONLINE/OFFLINE)
   Future<void> _fetchEnvironmentData() async {
     try {
       LocationPermission permission = await Geolocator.checkPermission();
@@ -97,22 +101,41 @@ class DashboardLogic extends ChangeNotifier with WidgetsBindingObserver {
       }
       
       if (permission == LocationPermission.whileInUse || permission == LocationPermission.always) {
-        Position position = await Geolocator.getCurrentPosition(desiredAccuracy: LocationAccuracy.low);
+        Position position = await Geolocator.getCurrentPosition(
+          desiredAccuracy: LocationAccuracy.low,
+          timeLimit: const Duration(seconds: 5),
+        );
+        
         _gpsLocation = '${position.latitude.toStringAsFixed(4)}° N, ${position.longitude.toStringAsFixed(4)}° E';
-        // Offline fallback temperature for Eastern Samar (approx 27.5 C)
-        _temperature = '27.5 °C'; 
         notifyListeners();
+
+        try {
+          final lat = position.latitude;
+          final lon = position.longitude;
+          
+          final response = await http.get(
+            Uri.parse('https://api.openweathermap.org/data/2.5/weather?lat=$lat&lon=$lon&appid=$_weatherApiKey&units=metric'),
+          ).timeout(const Duration(seconds: 4));
+
+          if (response.statusCode == 200) {
+            final data = jsonDecode(response.body);
+            final double temp = data['main']['temp'].toDouble();
+            _temperature = '${temp.toStringAsFixed(1)} °C'; // Online totoong temp
+          } else {
+            throw Exception('Failed to load weather');
+          }
+        } catch (e) {
+          _temperature = 'Est. 27.5 °C'; // Offline fallback
+        }
       } else {
         _gpsLocation = 'Permission denied';
-        _temperature = '27.5 °C';
-        notifyListeners();
+        _temperature = '-- °C';
       }
     } catch (e) {
-      debugPrint('Error fetching GPS: $e');
-      _gpsLocation = 'Error fetching location';
-      _temperature = '27.5 °C';
-      notifyListeners();
+      _gpsLocation = 'Location unavailable';
+      _temperature = 'Est. 27.5 °C';
     }
+    notifyListeners();
   }
 
   // ============================================
@@ -397,7 +420,7 @@ class DashboardLogic extends ChangeNotifier with WidgetsBindingObserver {
   }
 
   // ============================================
-  // GET RECOMMENDATION — RANDOM FOREST (UPDATED FOR CROPS)
+  // GET RECOMMENDATION — RANDOM FOREST
   // ============================================
   Future<void> getRecommendation() async {
     if (_currentReading == null) return;
@@ -411,7 +434,6 @@ class DashboardLogic extends ChangeNotifier with WidgetsBindingObserver {
       final k = double.tryParse(_currentReading!.potassium) ?? 0;
       final ph = double.tryParse(_currentReading!.ph) ?? 0;
 
-      // IPASA ANG CROP SA AI MODEL
       final fertilizerType = _rfService.predict(n: n, p: p, k: k, ph: ph, crop: _selectedCrop);
       debugPrint('🌲 Random Forest Prediction: "$fertilizerType" for $_selectedCrop');
 
@@ -420,7 +442,6 @@ class DashboardLogic extends ChangeNotifier with WidgetsBindingObserver {
 
       Map<String, dynamic>? rule;
       try {
-        // Hanapin ang match: Crop must match (or 'all') AND fertilizer must match
         rule = rules.firstWhere((r) {
           final rulePlant = (r['plant'] ?? '').toString().toLowerCase();
           final ruleFertilizer = (r['fertilizer'] ?? '').toString().toLowerCase();
@@ -444,7 +465,6 @@ class DashboardLogic extends ChangeNotifier with WidgetsBindingObserver {
       }
 
       if (rule == null) {
-        // Fallback sa unang rule na tugma sa crop
         rule = rules.firstWhere(
           (r) => (r['plant'] ?? '').toString().toLowerCase() == _selectedCrop.toLowerCase(), 
           orElse: () => rules.first
@@ -452,7 +472,7 @@ class DashboardLogic extends ChangeNotifier with WidgetsBindingObserver {
       }
 
       _recommendationResult = {
-        'crop': _selectedCrop, // Isama ang crop
+        'crop': _selectedCrop,
         'fertilizer': rule['fertilizer'] ?? fertilizerType,
         'image': rule['image'] ?? '',
         'google_search': rule['google_search'] ?? '',
@@ -483,7 +503,7 @@ class DashboardLogic extends ChangeNotifier with WidgetsBindingObserver {
   }
 
   // ============================================
-  // RECOMMENDATION DIALOG (Walang Crop Selection, Plot Size lang)
+  // RECOMMENDATION DIALOG
   // ============================================
   void showRecommendationDialog(Map<String, dynamic> result) {
     final crop = result['crop'] ?? _selectedCrop;
@@ -519,7 +539,6 @@ class DashboardLogic extends ChangeNotifier with WidgetsBindingObserver {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    // HEADER
                     Padding(
                       padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
                       child: Row(
@@ -546,14 +565,12 @@ class DashboardLogic extends ChangeNotifier with WidgetsBindingObserver {
                         ],
                       ),
                     ),
-                    // SCROLLABLE CONTENT
                     Expanded(
                       child: SingleChildScrollView(
                         padding: const EdgeInsets.symmetric(horizontal: 20),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            // PLOT SIZE SELECTOR
                             Container(
                               padding: const EdgeInsets.all(14),
                               decoration: BoxDecoration(color: const Color(0xFFF5F7FA), borderRadius: BorderRadius.circular(16), border: Border.all(color: Colors.grey.shade300)),
@@ -611,7 +628,6 @@ class DashboardLogic extends ChangeNotifier with WidgetsBindingObserver {
                         ),
                       ),
                     ),
-                    // BOTTOM BUTTONS
                     Padding(
                       padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
                       child: Row(
@@ -624,7 +640,7 @@ class DashboardLogic extends ChangeNotifier with WidgetsBindingObserver {
                                   final reading = SensorReading(
                                     nitrogen: _currentReading!.nitrogen, phosphorus: _currentReading!.phosphorus, potassium: _currentReading!.potassium, ph: _currentReading!.ph, timestamp: DateTime.now(),
                                     fertilizerType: fertilizer, fertilizerImageUrl: imageUrl, alternativeType: alternative, recommendedSacks: 0, amount: displayAmount, npkAnalysis: '',
-                                    googleSearchUrl: googleSearch, applicationRate: displayRate, modeOfApplication: modeOfApplication, applicationTiming: applicationTiming, plotSize: hasSelectedArea ? selectedAreaSqm : null,
+                                    googleSearchUrl: googleSearch, applicationRate: displayRate, modeOfApplication: modeOfApplication, applicationTiming: applicationTiming, plotSize: hasSelectedArea ? selectedAreaSqm : null, cropType: _selectedCrop
                                   );
                                   await DatabaseHelper().insertRecommendation(reading);
                                   onHistorySaved?.call();
