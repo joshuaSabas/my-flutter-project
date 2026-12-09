@@ -16,9 +16,8 @@ dependencies:
   shared_preferences: ^2.2.2
   url_launcher: ^6.2.1
   geolocator: ^10.1.0
-  
-  # ITO ANG MAG-SOSOLUSYON SA GRADLE ERROR
   geolocator_android: 4.6.1
+  http: ^1.1.0 # <-- IDINAGDAG PARA SA WEATHER API
 
 dev_dependencies:
   flutter_test:
