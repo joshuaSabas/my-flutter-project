@@ -181,11 +181,11 @@ class DashboardWidgets {
                   
                   // TEXT.PNG - INUSOG PABABA (Walang Subtitle)
                   Positioned(
-                    left: 12, 
-                    top: 110, // Dati 70, ginawang 110 para bumaba
+                    left: 20, 
+                    top: 90, // Dati 70, ginawang 110 para bumaba
                     child: Image.asset(
                       "images/text.png",
-                      height: 48,
+                      height: 75,
                       fit: BoxFit.contain,
                       errorBuilder: (context, error, stackTrace) => const SizedBox.shrink(),
                     ),
